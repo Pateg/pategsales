@@ -45,8 +45,11 @@ async function findProspects(){
     const query='[out:json][timeout:20];(node['+tag+']["name"](around:15000,'+g[0].lat+','+g[0].lon+');way['+tag+']["name"](around:15000,'+g[0].lat+','+g[0].lon+'););out center 40;';
     const d=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:query})).json();
     const list=d.elements||[];
-    box.innerHTML=list.length?list.map(el=>'<div style="border:1px solid #ddd;padding:8px;margin:6px 0;color:#111"><b>'+el.tags.name+'</b><br>'+(el.tags.phone||el.tags['contact:phone']||'No phone listed')+'</div>').join(''):'No results in OpenStreetMap for '+q+' in '+city;
+    window._found=list;window._findCity=city;window._findCat=q;box.innerHTML=list.length?list.map((el,i)=>'<div style="border:1px solid #ddd;padding:8px;margin:6px 0;color:#111"><b>'+el.tags.name+'</b><br>'+(el.tags.phone||el.tags['contact:phone']||'No phone listed')+'<br><button onclick="addFound('+i+')">+ Add</button> <button onclick="findPhone('+i+')">🔍 Find Phone</button></div>').join(''):'No results in OpenStreetMap for '+q+' in '+city;
   }catch(e){box.innerHTML='Error: '+e.message+' - check internet in Chrome';}
 }
+</script><script>
+function addFound(i){const t=window._found[i].tags||{},name=t.name||'Unnamed';if(data.some(p=>p.business===name)){alert('Already in prospects: '+name);return}data.unshift({id:Date.now(),business:name,owner:'',phone:t.phone||t['contact:phone']||'',email:'',category:'Other',area:window._findCity||'',address:t['addr:street']||'',website:t.website||t['contact:website']||'',status:'New',priority:'Medium',follow_up:'',deal_value:'',notes:'Found via Find Prospects: '+(window._findCat||'')});save();render();alert('Added: '+name)}
+function findPhone(i){const t=window._found[i].tags||{},name=t.name||'';window.open('https://www.google.com/search?q='+encodeURIComponent(name+' '+(window._findCity||'')+' phone number'),'_blank')}
 </script></body>
 </html>
