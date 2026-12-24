@@ -15,7 +15,7 @@ function render(){const q=$('q').value.toLowerCase(),st=$('filter').value;
  <small>${p.category||''} • ${p.area||''} • ${p.phone||''} ${p.follow_up?'• Follow-up: '+p.follow_up:''}</small><p>${p.notes||''}</p>
  <div class="row"><a href="https://wa.me/234${(p.phone||'').replace(/^0/,'').replace(/\D/g,'')}?text=${pitch(p)}" target="_blank"><button>WhatsApp Pitch</button></a>
  <a href="tel:${p.phone}"><button class="btn2">Call</button></a>
- <button class="btn2" onclick="cycle('${p.id}')">Next Status →</button>
+ <button class="btn2" onclick="cycle('${p.id}')">Next Status →</button><button class="btn2" onclick="editPhone('${p.id}')">✏️ Add Phone</button>
  <button class="btn2" onclick="del('${p.id}')">Delete</button></div></div>`).join('')||'<p>No prospects yet. Add your first above.</p>'}
 function cycle(id){const s=['New','Contacted','Interested','Proposal Sent','Negotiating','Won'];let p=data.find(x=>x.id==id);p.status=s[Math.min(s.length-1,s.indexOf(p.status)+1)];p.last_contact=new Date().toISOString().slice(0,10);save();render()}
 function del(id){if(confirm('Delete?')){data=data.filter(x=>x.id!=id);save();render()}}
@@ -23,3 +23,5 @@ async function syncNow(){try{let r=await fetch('/api/sync',{method:'POST',header
 function exportCSV(){let csv='Business,Owner,Phone,Category,Area,Status,Priority,FollowUp,Value,Notes\n'+data.map(p=>[p.business,p.owner,p.phone,p.category,p.area,p.status,p.priority,p.follow_up,p.deal_value,p.notes].map(x=>`"${(x||'').toString().replaceAll('"','""')}"`).join(',')).join('\n');
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pategsales-prospects.csv';a.click()}
 render();
+
+function editPhone(id){const p=data.find(x=>x.id==id);if(!p)return;const ph=prompt('Phone / WhatsApp for '+p.business,p.phone||'');if(ph===null)return;p.phone=ph.trim();const ow=prompt('Owner / contact person (optional)',p.owner||'');if(ow!==null)p.owner=ow.trim();save();render();alert('Saved: '+p.business+' '+p.phone)}
