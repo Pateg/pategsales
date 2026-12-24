@@ -6,6 +6,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then
 let deferred; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('installBtn').onclick=async()=>{ if(deferred){deferred.prompt()} else alert('Chrome menu ⋮ > Install app / Add to Home screen') };
 $('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const p=Object.fromEntries(f);p.id=Date.now().toString();p.has_website=!!p.website;p.deal_value=+p.deal_value||0;data.unshift(p);save();e.target.reset();render();alert('Saved offline ✅')};
+function waNum(p){let n=(p.phone||'').replace(/\D/g,'');if(n.startsWith('234'))return n;if(n.startsWith('0'))return '234'+n.slice(1);return '234'+n}
 function pitch(p){return encodeURIComponent(`Hello ${p.owner||p.business}, I am Patrick from Pateg. I help ${p.category||'businesses'} in ${p.area||'Port Harcourt'} get more customers with a professional website + WhatsApp ordering. I noticed ${p.business} ${p.website?'could improve its online presence':'does not have a website yet'}. Can I show you a free sample design for ${p.business}?`)}
 function render(){const q=$('q').value.toLowerCase(),st=$('filter').value;
  const due=data.filter(p=>p.follow_up&&p.follow_up<=new Date().toISOString().slice(0,10)&&p.status!=='Won').length;
@@ -13,7 +14,7 @@ function render(){const q=$('q').value.toLowerCase(),st=$('filter').value;
  $('list').innerHTML=data.filter(p=>(!st||p.status==st)&&JSON.stringify(p).toLowerCase().includes(q)).map(p=>`<div class="prospect">
  <b>${p.business}</b> <span class="badge">${p.status}</span> <span class="badge">${p.priority}</span><br>
  <small>${p.category||''} • ${p.area||''} • ${p.phone||''} ${p.follow_up?'• Follow-up: '+p.follow_up:''}</small><p>${p.notes||''}</p>
- <div class="row"><a href="https://wa.me/234${(p.phone||'').replace(/^0/,'').replace(/\D/g,'')}?text=${pitch(p)}" target="_blank"><button>WhatsApp Pitch</button></a>
+ <div class="row"><a href="https://wa.me/${waNum(p)}?text=${pitch(p)}" target="_blank"><button>WhatsApp Pitch</button></a>
  <a href="tel:${p.phone}"><button class="btn2">Call</button></a>
  <button class="btn2" onclick="cycle('${p.id}')">Next Status →</button><button class="btn2" onclick="editPhone('${p.id}')">✏️ Add Phone</button>
  <button class="btn2" onclick="del('${p.id}')">Delete</button></div></div>`).join('')||'<p>No prospects yet. Add your first above.</p>'}
