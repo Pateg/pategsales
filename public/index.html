@@ -1,8 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PategSales</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><meta name="theme-color" content="#0f172a"></head>
+<title>PategSales</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home1.css">
+<meta name="theme-color" content="#0f172a"></head>
 <body><header><h1>💼 PategSales</h1><div class="sub">Find prospects • Sell websites • Works offline • <span id="net"></span></div>
 <div class="row" style="margin-top:10px"><button id="installBtn" class="btn2">📲 Install App</button><button onclick="syncNow()">☁️ Sync to PostgreSQL</button><button class="btn2" onclick="exportCSV()">Export CSV</button></div></header>
-<main>
+<main><div style="background:#eff6ff;padding:12px;border-radius:10px;margin:12px 0"><b>🔍 Find Prospects Automatically</b><br><input id="findQ" value="restaurant" style="width:48%;padding:8px;margin-top:8px"><input id="findCity" value="Port Harcourt" style="width:48%;padding:8px"><button onclick="findProspects()" style="width:100%;padding:10px;margin-top:8px;background:#1d4ed8;color:white;border:none;border-radius:8px">Find Prospects</button><div id="findResults"></div></div>
 <section class="grid" id="stats"></section>
 <h2>Add Prospect</h2><form id="form" class="card">
 <input name="business" required placeholder="Business name * e.g. Mama T Restaurant">
@@ -18,6 +22,31 @@
 
 <h2>Prospects</h2><div class="row"><input id="q" placeholder="Search business, area, category..." oninput="render()" style="flex:2">
 <select id="filter" onchange="render()" style="flex:1"><option value="">All Status</option><option>New</option><option>Contacted</option><option>Interested</option><option>Proposal Sent</option><option>Negotiating</option><option>Won</option><option>Lost</option></select></div>
-<div id="list"></div>
-<h2>Quick Prospecting Ideas</h2><div class="card">Target: businesses on Google Maps / Facebook with <b>no website</b>, schools, hotels, restaurants, salons, clinics in Port Harcourt. Offer: website + WhatsApp ordering + Google profile. Use WhatsApp button on each prospect for ready pitch.</div>
-</main><script src="app.js"></script></body></html>
+<div id="list">
+</div>
+<h2>Quick Prospecting Ideas</h2>
+<div class="card">Target: businesses on Google Maps / Facebook with <b>no website</b>, schools, hotels, restaurants, salons, clinics in Port Harcourt. Offer: website + WhatsApp ordering + Google profile. Use WhatsApp button on each prospect for ready pitch.</div>
+
+
+
+</main>
+<script src="app.js">
+</script>
+
+<script>
+async function findProspects(){
+  const q=document.getElementById('findQ').value.toLowerCase(), city=document.getElementById('findCity').value, box=document.getElementById('findResults');
+  box.innerHTML='Searching in browser...';
+  const map={restaurant:'amenity=restaurant',hotel:'tourism=hotel',school:'amenity=school',salon:'shop=hairdresser',pharmacy:'amenity=pharmacy',clinic:'amenity=clinic'};
+  const tag=map[q]||'amenity='+q;
+  try{
+    const g=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(city)+'&limit=1')).json();
+    if(!g[0]){box.innerHTML='City not found';return;}
+    const query='[out:json][timeout:20];(node['+tag+']["name"](around:15000,'+g[0].lat+','+g[0].lon+');way['+tag+']["name"](around:15000,'+g[0].lat+','+g[0].lon+'););out center 40;';
+    const d=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:query})).json();
+    const list=d.elements||[];
+    box.innerHTML=list.length?list.map(el=>'<div style="border:1px solid #ddd;padding:8px;margin:6px 0;color:#111"><b>'+el.tags.name+'</b><br>'+(el.tags.phone||el.tags['contact:phone']||'No phone listed')+'</div>').join(''):'No results in OpenStreetMap for '+q+' in '+city;
+  }catch(e){box.innerHTML='Error: '+e.message+' - check internet in Chrome';}
+}
+</script></body>
+</html>
