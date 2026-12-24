@@ -2,7 +2,7 @@ let data=JSON.parse(localStorage.getItem('pategsales')||'[]');
 const save=()=>localStorage.setItem('pategsales',JSON.stringify(data));
 const $=id=>document.getElementById(id);
 function net(){$('net').textContent=navigator.onLine?'🟢 Online':'🔴 Offline - saving on phone'} addEventListener('online',net);addEventListener('offline',net);net();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
 let deferred; addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 $('installBtn').onclick=async()=>{ if(deferred){deferred.prompt()} else alert('Chrome menu ⋮ > Install app / Add to Home screen') };
 $('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const p=Object.fromEntries(f);p.id=Date.now().toString();p.has_website=!!p.website;p.deal_value=+p.deal_value||0;data.unshift(p);save();e.target.reset();render();alert('Saved offline ✅')};
