@@ -26,3 +26,5 @@ function exportCSV(){let csv='Business,Owner,Phone,Category,Area,Status,Priority
 render();
 
 function editPhone(id){const p=data.find(x=>x.id==id);if(!p)return;const ph=prompt('Phone / WhatsApp for '+p.business,p.phone||'');if(ph===null)return;p.phone=ph.trim();const ow=prompt('Owner / contact person (optional)',p.owner||'');if(ow!==null)p.owner=ow.trim();save();render();alert('Saved: '+p.business+' '+p.phone)}
+async function pullFromServer(){try{let r=await fetch('https://pategsales.onrender.com/api/prospects');let rows=await r.json();if(!Array.isArray(rows)||!rows.length)return;let added=0;for(const p of rows){p.id=String(p.id);if(p.follow_up)p.follow_up=String(p.follow_up).slice(0,10);if(p.last_contact)p.last_contact=String(p.last_contact).slice(0,10);if(!data.find(x=>String(x.id)==p.id)){data.push(p);added++}}if(added){save();render()}}catch(e){}}
+pullFromServer();
